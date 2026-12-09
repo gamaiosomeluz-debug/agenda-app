@@ -56,6 +56,20 @@ button,select,input,textarea{font:inherit;font-size:16px;color:inherit}
 .pp{min-height:40px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:transparent;cursor:pointer;font-size:15px;color:var(--ink)}
 .pp[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .pp small{opacity:.7;margin-left:4px}
+.next{margin-top:16px;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:14px 16px 8px}
+.nx-lab{font-size:13px;font-weight:600;color:var(--fam)}
+.nx-day{display:block;width:100%;text-align:left;background:none;border:0;padding:2px 0 6px;cursor:pointer;color:var(--ink);font:800 clamp(26px,5vw,34px)/1.1 Archivo,sans-serif}
+.nx-day small{display:block;font:500 14px Inter,sans-serif;color:var(--mut);margin-top:4px}
+.nx-row{display:flex;gap:10px;align-items:baseline;width:100%;background:none;border:0;border-top:1px solid var(--line);padding:10px 0;text-align:left;cursor:pointer;color:var(--ink);min-height:46px}
+.nx-row i{width:10px;height:10px;border-radius:50%;background:var(--c);flex:none;align-self:center}
+.nx-row b{font:700 17px Archivo,sans-serif;white-space:nowrap;min-width:58px}
+.nx-row span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+.nx-row em{font-style:normal;font-size:12px;font-weight:600;color:var(--fam);white-space:nowrap}
+.nx-more{margin-top:8px;border-top:2px solid var(--ink);padding-top:4px}
+.nx-more .nx-row b{font-size:15px}.nx-more .nx-row{min-height:44px;padding:8px 0;font-size:15px}
+.nx-h{display:block;width:100%;text-align:left;background:none;border:0;padding:10px 0 2px;cursor:pointer;font:700 15px Archivo,sans-serif;color:var(--mut)}
+.nx-empty{margin:6px 0 8px;color:var(--mut)}
+.next button:focus-visible{outline:3px solid var(--cons);outline-offset:2px}
 .week{display:grid;grid-template-columns:36px repeat(7,minmax(0,1fr)) 36px;gap:5px;margin-top:16px}
 .nav{border:0;background:none;font-size:24px;cursor:pointer;color:var(--mut);border-radius:10px}
 .day{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:7px 0 9px;text-align:center;cursor:pointer;display:grid;gap:2px}
@@ -154,6 +168,8 @@ a{color:var(--cons)}
   </form>
   <div class="hint">Escreva ou fale do seu jeito: o quê, dia, hora, lugar e “com fulano”. Ex.: <i>aplicação soja 120 ha sexta 7h fazenda Kunz com Pedro</i></div>
   <div class="prev" id="qPrev" aria-live="polite"></div>
+
+  <section class="next" id="next" aria-label="Próximos compromissos"></section>
 
   <div class="week" id="week"></div>
   <div class="chips" id="chips"></div>
