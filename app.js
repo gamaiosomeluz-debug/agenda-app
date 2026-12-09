@@ -84,7 +84,7 @@ async function updSync(){
   const ops=await obAll().catch(()=>[]);const n=ops.length;const s=$('sync');let cls='',txt='',btn='';
   const errs=(await kvGet('errors').catch(()=>null))||[];
   if(mode==='demo'){cls='wait';txt='Modo teste: o que marcar fica só neste aparelho.';btn='<button class="btn" id="sLogin">Entrar com Google</button>'}
-  else if(needAuth){cls='wait';txt=n?`${n} ${n>1?'compromissos aguardando':'compromisso aguardando'} — toque para enviar`:'Toque para atualizar com o Google Agenda';btn='<button class="btn" id="sLogin">Sincronizar</button>'}
+  else if(needAuth){cls='wait';txt=n?`${n} ${n>1?'compromissos aguardando':'compromisso aguardando'} — reconecta no próximo toque`:'Reconecta ao Google no próximo toque';btn='<button class="btn" id="sLogin">Sincronizar</button>'}
   else if(netDown||(!navigator.onLine)){cls='wait';txt=n?`Sem internet · ${n} ${n>1?'compromissos':'compromisso'} na fila, vão sozinhos quando a conexão voltar`:'Sem internet · mostrando a última versão salva'+(fetchedAt?' ('+hm(new Date(fetchedAt))+')':'')}
   else if(n){cls='wait';txt=`Enviando ${n}…`}
   else txt='Tudo no Google Agenda'+(fetchedAt?' · atualizado às '+hm(new Date(fetchedAt)):'');
@@ -98,13 +98,19 @@ async function initGis(){
   if(!CID||tc)return;
   try{await loadGis();tc=google.accounts.oauth2.initTokenClient({client_id:CID,scope:SCOPES,callback:onToken,error_callback:e=>{const m=$('lgMsg');m.textContent=e?.type==='popup_closed'?'A janela do Google foi fechada antes de terminar.':'Não deu para entrar: '+(e?.message||e?.type||'erro');m.className='msg on'}})}catch(e){}
 }
+let tokenExp=0,renewing=false;
 function signIn(prompt){
-  if(!tc){initGis().then(()=>tc&&tc.requestAccessToken({prompt:prompt??'',login_hint:account||undefined}));return}
-  tc.requestAccessToken({prompt:prompt??'',login_hint:account||undefined});
+  // Com a conta já lembrada e as permissões já dadas, o Google só pisca e fecha: não pede e-mail.
+  const opts={prompt:prompt??'',include_granted_scopes:true};if(account)opts.login_hint=account;
+  renewing=true;setTimeout(()=>{renewing=false},15000);
+  if(!tc){initGis().then(()=>tc&&tc.requestAccessToken(opts));return}
+  tc.requestAccessToken(opts);
 }
 async function onToken(r){
+  renewing=false;
   if(r.error){const m=$('lgMsg');m.textContent='Não deu para entrar: '+r.error;m.className='msg on';return}
-  await kvSet('token',{access:r.access_token,exp:Date.now()+(+r.expires_in||3600)*1000});
+  tokenExp=Date.now()+(+r.expires_in||3600)*1000;
+  await kvSet('token',{access:r.access_token,exp:tokenExp});
   needAuth=false;mode='google';LS.set('ag.mode','google');showApp();
   if(!account){try{const j=await api('/users/me/calendarList/primary');account=j.id;LS.set('ag.account',account)}catch(e){}}
   await trySync();await loadWeek();
@@ -112,7 +118,7 @@ async function onToken(r){
 async function api(path,params){
   const t=await kvGet('token');if(!t||t.exp<Date.now()+30000)throw{code:'auth'};
   let r;try{r=await fetch(AG_API+path+(params?'?'+new URLSearchParams(params):''),{headers:{Authorization:'Bearer '+t.access}})}catch(e){throw{code:'offline'}}
-  if(r.status===401)throw{code:'auth'};if(!r.ok)throw{code:'http',status:r.status};return r.json();
+  if(r.status===401){tokenExp=0;throw{code:'auth'}}if(!r.ok)throw{code:'http',status:r.status};return r.json();
 }
 let loadSeq=0;
 async function loadWeek(){
@@ -334,6 +340,12 @@ function showLogin(){$('app').hidden=true;$('login').hidden=false;
   if(!CID){$('bLogin').disabled=true;$('lgNote').textContent='Falta colocar o ID do Google no arquivo config.js (veja o LEIAME). Enquanto isso, dá para usar o modo teste.'}else initGis()}
 
 /* ---------- cliques ---------- */
+// Conexão vencida (dura 1 h): o primeiro toque em qualquer lugar do app já renova, sem pedir e-mail.
+document.addEventListener('click',ev=>{
+  if(mode!=='google'||renewing||!navigator.onLine||!tc)return;
+  if(ev.target.closest('#sLogin,#bOut'))return;
+  if(tokenExp<Date.now()+60000)signIn('');
+},true);
 document.addEventListener('click',ev=>{
   const t=ev.target.closest('button');if(!t)return;
   if(t.id==='wp')goWeek(addD(wk,-7));else if(t.id==='wn')goWeek(addD(wk,7));
@@ -383,6 +395,8 @@ if('serviceWorker' in navigator&&location.protocol!=='file:'){
 }
 
 /* ---------- início ---------- */
-if(mode){showApp();loadWeek().then(()=>trySync());if(mode==='google')initGis()}else showLogin();
+if(mode){showApp();
+  kvGet('token').then(t=>{tokenExp=t&&t.exp||0;if(mode==='google'&&tokenExp<Date.now()+60000){needAuth=true;updSync()}}).catch(()=>{});
+  loadWeek().then(()=>trySync());if(mode==='google')initGis()}else showLogin();
 window.__agTest=localParse;
 }

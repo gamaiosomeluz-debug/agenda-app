@@ -1,6 +1,6 @@
 /* Service worker: guarda o app para abrir sem internet e envia a fila quando a conexão volta. */
 importScripts('store.js');
-const CACHE = 'agenda-v1';
+const CACHE = 'agenda-v2';
 const SHELL = ['./', 'index.html', 'app.js', 'store.js', 'config.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png'];
 
 self.addEventListener('install', e => {
