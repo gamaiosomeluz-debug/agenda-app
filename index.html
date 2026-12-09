@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Agenda</title>
+<meta name="description" content="Agenda de trabalho e família ligada ao Google Agenda: drone, consultório, som e família. Funciona sem internet.">
+<meta name="theme-color" content="#16181b">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: prático, de quem trabalha no campo e na estrada; frases curtas.
+   IDEA: caderneta de serviço com abas coloridas, uma por ofício.
+   PICTURE: caixa "fale ou digite" e a semana com horários grandes.
+   COLOUR and TYPE: papel branco / noite grafite; verde lavoura, azul clínica, roxo palco, laranja casa. Archivo + Inter.
+   LAYOUT: barra de sincronização, caixa rápida, régua da semana, lista; botão Agendar fixo; formulários em folha. */
+:root{color-scheme:light dark;--bg:light-dark(#fbfaf7,#15171a);--card:light-dark(#fff,#1e2125);--ink:light-dark(#16181b,#eef0f2);--mut:light-dark(#62676d,#a3a9b0);--line:light-dark(#e6e3dc,#2d3136);
+--drone:light-dark(#2e7d32,#6cc070);--cons:light-dark(#0277bd,#4fb3ec);--som:light-dark(#7b1fa2,#c27ce0);--fam:light-dark(#e65100,#ff9d5c);--out:light-dark(#5f6368,#9aa0a6);--warn:light-dark(#b3261e,#ff8a80);--ok:light-dark(#1b5e20,#81c784)}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;padding:env(safe-area-inset-top) env(safe-area-inset-right) calc(96px + env(safe-area-inset-bottom)) env(safe-area-inset-left)}
+h1,h2,h3{font-family:Archivo,Inter,sans-serif;margin:0;line-height:1.05}
+.wrap{max-width:860px;margin:0 auto;padding:16px max(4vw,14px)}
+header{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h1{font-size:clamp(32px,6vw,46px);font-weight:800}
+.sub{color:var(--mut);font-size:15px;margin-top:6px}
+button,select,input,textarea{font:inherit;font-size:16px;color:inherit}
+.btn{min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-weight:600}
+.btn:focus-visible,.chip:focus-visible,.day:focus-visible,.ev:focus-visible,.pp:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--cons);outline-offset:2px}
+.btn.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn.dang{color:var(--warn);border-color:currentColor}
+.btn:disabled{opacity:.5}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.sync{margin-top:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:14px;color:var(--mut)}
+.sync i{width:10px;height:10px;border-radius:50%;background:var(--ok);flex:none}
+.sync.wait i{background:var(--fam)}.sync.err i{background:var(--warn)}.sync.err{color:var(--warn)}
+.sync button{min-height:36px;font-size:14px;padding:0 12px}
+.quick{margin-top:14px;background:var(--card);border:2px solid var(--ink);border-radius:18px;padding:8px;display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center}
+.quick input{border:0;background:transparent;font-size:18px;min-height:52px;padding:0 8px}
+.quick input:focus-visible{outline:0}
+.mic{width:52px;height:52px;border-radius:50%;border:0;background:var(--fam);color:#fff;cursor:pointer;display:grid;place-items:center}
+.mic.on{animation:pulse 1.2s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 10px color-mix(in srgb,var(--fam) 25%,transparent)}}
+.go{min-height:52px;padding:0 20px;border-radius:14px;border:0;background:var(--ink);color:var(--bg);font:700 17px Archivo,sans-serif;cursor:pointer}
+.hint{font-size:14px;color:var(--mut);margin:8px 4px 0}
+.prev{margin-top:12px;border-radius:16px;border:1px solid var(--line);border-left:6px solid var(--c);background:var(--card);padding:16px;display:none}
+.prev.on{display:block}.prev.saved{border-left-color:var(--ok)}
+.prev h3{font:700 20px/1.25 Inter,sans-serif;margin:2px 0 4px}
+.prev .when{font:700 17px Archivo,sans-serif}
+.prev p{margin:2px 0;color:var(--mut)}
+.ppl{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 4px}
+.pp{min-height:40px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:transparent;cursor:pointer;font-size:15px;color:var(--ink)}
+.pp[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.pp small{opacity:.7;margin-left:4px}
+.week{display:grid;grid-template-columns:36px repeat(7,minmax(0,1fr)) 36px;gap:5px;margin-top:16px}
+.nav{border:0;background:none;font-size:24px;cursor:pointer;color:var(--mut);border-radius:10px}
+.day{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:7px 0 9px;text-align:center;cursor:pointer;display:grid;gap:2px}
+.day small{font-size:12px;color:var(--mut)}
+.day strong{font:700 20px Archivo,sans-serif}
+.day.today strong{color:var(--fam)}
+.day.sel{background:var(--ink);color:var(--bg);border-color:var(--ink)}.day.sel small{color:inherit;opacity:.75}
+.dots{display:flex;gap:3px;justify-content:center;min-height:8px;flex-wrap:wrap}
+.dots i{width:7px;height:7px;border-radius:50%;background:var(--c)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 4px}
+.chip{min-height:40px;padding:0 14px;border-radius:999px;border:2px solid var(--c);background:transparent;cursor:pointer;font-weight:600;color:var(--ink);display:flex;gap:8px;align-items:center}
+.chip::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--c)}
+.chip[aria-pressed=false]{opacity:.45;border-style:dashed}
+.dh{display:flex;justify-content:space-between;align-items:baseline;padding:18px 0 8px;border-bottom:2px solid var(--ink);gap:8px}
+.dh h2{font-size:21px;font-weight:700}.dh span{color:var(--mut);font-size:14px}
+.dh.isel h2{color:var(--fam)}
+.free{color:var(--mut);padding:10px 0;font-size:15px}
+.ev{display:grid;grid-template-columns:70px minmax(0,1fr);gap:12px;padding:14px 0;border:0;border-bottom:1px solid var(--line);cursor:pointer;background:none;width:100%;text-align:left;color:inherit}
+.tm{font:700 22px/1 Archivo,sans-serif;white-space:nowrap}.tm small{display:block;font:500 13px Inter,sans-serif;color:var(--mut);margin-top:4px}
+.bd{border-left:5px solid var(--c);padding-left:12px}
+.bd h3{font-size:17px;font-weight:700;font-family:Inter,sans-serif;line-height:1.3}
+.bd p{margin:2px 0 0;color:var(--mut);font-size:15px}
+.tag{display:inline-block;font-size:13px;font-weight:600;color:var(--c);margin-bottom:2px}
+.pend{color:var(--fam);font-weight:600}
+.fab{position:fixed;right:max(4vw,16px);bottom:calc(20px + env(safe-area-inset-bottom));min-height:56px;padding:0 24px;border-radius:999px;border:0;background:var(--fam);color:#fff;font:700 18px Archivo,sans-serif;box-shadow:0 6px 20px rgb(0 0 0/.25);cursor:pointer;z-index:5}
+.sheet{position:fixed;inset:0;background:rgb(0 0 0/.45);display:none;align-items:flex-end;justify-content:center;z-index:10}
+.sheet.on{display:flex}
+.pane{background:var(--bg);width:min(620px,100%);max-height:92vh;overflow:auto;border-radius:20px 20px 0 0;padding:20px max(4vw,16px) calc(28px + env(safe-area-inset-bottom))}
+@media(min-width:700px){.sheet{align-items:center}.pane{border-radius:20px}}
+.pane h2{font-size:26px;margin-bottom:14px}
+.pane h3{font-size:19px;margin:22px 0 6px}
+.cats{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin-bottom:14px}
+.cat{min-height:54px;border-radius:14px;border:2px solid var(--c);background:var(--card);cursor:pointer;font-weight:700;color:var(--ink)}
+.cat[aria-pressed=true]{background:var(--c);color:#fff}
+label{display:block;font-size:14px;font-weight:600;margin:12px 0 4px}
+input,select,textarea{width:100%;min-height:46px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+textarea{min-height:76px;resize:vertical}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}
+.ck{display:flex;gap:10px;align-items:center;font-weight:600;margin-top:14px}.ck input{width:22px;min-height:22px}
+.msg{margin-top:14px;padding:12px;border-radius:10px;background:color-mix(in srgb,var(--warn) 12%,transparent);color:var(--warn);font-size:15px;display:none}
+.msg.on{display:block}
+.foot{display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap;margin-top:20px}
+.kv{display:grid;grid-template-columns:7em minmax(0,1fr);gap:4px 12px;font-size:15px;margin:10px 0}
+.kv dt{color:var(--mut)}.kv dd{margin:0;overflow-wrap:anywhere}
+.prow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;padding:12px 0;border-bottom:1px solid var(--line);align-items:center}
+.prow b{font-size:17px}.prow span{color:var(--mut);font-size:14px;overflow-wrap:anywhere}
+.prow .ar{grid-column:1/-1;display:flex;gap:6px;flex-wrap:wrap}
+.prow .ar button{min-height:36px;font-size:14px}
+.note{font-size:13px;color:var(--mut)}
+a{color:var(--cons)}
+#login{min-height:100vh;display:grid;place-items:center;padding:24px}
+.lg{max-width:440px;width:100%}
+.lg h1{font-size:52px}
+.lg .stripe{display:flex;height:10px;border-radius:6px;overflow:hidden;margin:18px 0 22px}
+.lg .stripe i{flex:1;background:var(--c)}
+.lg p{font-size:17px;color:var(--mut)}
+.lg .btn{width:100%;min-height:54px;font-size:17px;margin-top:10px}
+[hidden]{display:none!important}
+@media(max-width:600px){.quick{grid-template-columns:minmax(0,1fr) auto}.go{grid-column:1/-1}.week{grid-template-columns:26px repeat(7,minmax(0,1fr)) 26px;gap:3px}.day strong{font-size:18px}.ev{grid-template-columns:62px minmax(0,1fr);gap:10px}.tm{font-size:20px}}
+@media(prefers-reduced-motion:no-preference){.pane{animation:up .22s ease-out}@keyframes up{from{transform:translateY(30px);opacity:0}}}
+@media(prefers-reduced-motion:reduce){.mic.on{animation:none;outline:3px solid var(--fam)}}
+</style>
+<script src="config.js"></script>
+<script src="store.js"></script>
+</head>
+<body>
+
+<section id="login" hidden>
+  <div class="lg">
+    <h1>Agenda</h1>
+    <div class="stripe"><i style="--c:var(--drone)"></i><i style="--c:var(--cons)"></i><i style="--c:var(--som)"></i><i style="--c:var(--fam)"></i></div>
+    <p>Drone, consultório, som e família num lugar só. Tudo vai para o seu Google Agenda e funciona mesmo sem sinal.</p>
+    <button class="btn pri" id="bLogin">Entrar com Google</button>
+    <button class="btn" id="bDemo">Testar sem conta</button>
+    <div class="msg" id="lgMsg"></div>
+    <p class="note" id="lgNote"></p>
+  </div>
+</section>
+
+<main id="app" hidden>
+<div class="wrap">
+  <header>
+    <div><h1>Agenda</h1><div class="sub" id="sub"></div></div>
+    <div class="acts">
+      <button class="btn" id="bCfg">Ajustes</button>
+      <button class="btn" id="bHoje">Hoje</button>
+      <button class="btn" id="bCopy">Copiar semana</button>
+    </div>
+  </header>
+  <div class="sync" id="sync"><i></i><span id="syncT">…</span></div>
+
+  <form class="quick" id="qf" autocomplete="off">
+    <input id="qIn" aria-label="Fale ou digite o compromisso" placeholder="casamento dia 14 11 2027 tatek com João" enterkeyhint="go">
+    <button type="button" class="mic" id="qMic" aria-label="Falar" hidden><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V21h2v-3.1A7 7 0 0 0 19 11h-2Z"/></svg></button>
+    <button class="go" id="qGo">Agendar</button>
+  </form>
+  <div class="hint">Escreva ou fale do seu jeito: o quê, dia, hora, lugar e “com fulano”. Ex.: <i>aplicação soja 120 ha sexta 7h fazenda Kunz com Pedro</i></div>
+  <div class="prev" id="qPrev" aria-live="polite"></div>
+
+  <div class="week" id="week"></div>
+  <div class="chips" id="chips"></div>
+  <div id="list"></div>
+</div>
+<button class="fab" id="fab">+ Agendar</button>
+</main>
+
+<div class="sheet" id="sh" role="dialog" aria-modal="true" aria-labelledby="shT">
+  <form class="pane" id="form" autocomplete="off">
+    <h2 id="shT">Novo compromisso</h2>
+    <div class="cats" id="cats"></div>
+    <div id="fx"></div>
+    <div class="row">
+      <div><label for="fData">Data</label><input type="date" id="fData" required></div>
+      <div><label for="fIni">Início</label><input type="time" id="fIni" value="08:00"></div>
+      <div><label for="fFim">Fim</label><input type="time" id="fFim" value="10:00"></div>
+    </div>
+    <label class="ck"><input type="checkbox" id="fDia"> Dia inteiro</label>
+    <label for="fLocal">Local</label><input id="fLocal" placeholder="Cidade, fazenda, endereço">
+    <label>Avisar (manda convite)</label><div class="ppl" id="fPpl"></div>
+    <div class="row">
+      <div><label for="fAviso">Aviso no celular</label><select id="fAviso"><option value="">Padrão (30 min)</option><option value="60">1 hora antes</option><option value="180">3 horas antes</option><option value="1440">1 dia antes</option><option value="0">Sem aviso</option></select></div>
+      <div><label for="fRep">Repetir</label><select id="fRep"><option value="">Não repete</option><option value="WEEKLY">Toda semana</option><option value="MONTHLY">Todo mês</option></select></div>
+    </div>
+    <label for="fObs">Observações</label><textarea id="fObs" placeholder="Valor, contato, o que levar…"></textarea>
+    <label class="ck"><input type="checkbox" id="fPriv"> Particular (outros veem só “ocupado”)</label>
+    <div class="msg" id="fMsg"></div>
+    <div class="foot">
+      <button type="button" class="btn" id="fCancel">Cancelar</button>
+      <button type="submit" class="btn pri" id="fSave">Salvar</button>
+    </div>
+  </form>
+</div>
+
+<div class="sheet" id="dt" role="dialog" aria-modal="true" aria-labelledby="dtT">
+  <div class="pane">
+    <span class="tag" id="dtTag"></span>
+    <h2 id="dtT"></h2>
+    <dl class="kv" id="dtKv"></dl>
+    <div class="msg" id="dtMsg"></div>
+    <div class="foot">
+      <button class="btn dang" id="dtDel">Excluir</button>
+      <span class="acts"><button class="btn" id="dtWa">Copiar p/ WhatsApp</button><button class="btn" id="dtClose">Fechar</button><button class="btn pri" id="dtEdit">Editar</button></span>
+    </div>
+  </div>
+</div>
+
+<div class="sheet" id="cfg" role="dialog" aria-modal="true" aria-labelledby="cfgT">
+  <form class="pane" id="pf" autocomplete="off">
+    <h2 id="cfgT">Ajustes</h2>
+    <div id="inst" hidden><button type="button" class="btn pri" id="bInst" style="width:100%">Instalar o ícone na tela do celular</button></div>
+    <h3>Agenda usada</h3>
+    <select id="cCal" aria-label="Agenda usada"><option value="primary">Minha agenda principal</option></select>
+    <p class="note">Família ou funcionário que for marcar na agenda do Anderson: escolha aqui a agenda dele (ele precisa ter compartilhado com você com “Fazer alterações”).</p>
+    <h3>Família e equipe</h3>
+    <p class="note">Quem estiver marcado num compromisso recebe convite do Google Agenda no celular. Esta lista fica guardada neste aparelho.</p>
+    <div id="pList"></div>
+    <div class="row">
+      <div><label for="pNome">Nome</label><input id="pNome" placeholder="João"></div>
+      <div><label for="pMail">E-mail</label><input id="pMail" type="email" placeholder="joao@gmail.com"></div>
+    </div>
+    <label for="pGrupo">É da</label><select id="pGrupo"><option value="fam">Família</option><option value="eq">Equipe / funcionário</option></select>
+    <button class="btn" id="pAdd" style="margin-top:12px">Adicionar pessoa</button>
+    <div class="msg" id="pMsg"></div>
+    <h3>Conta</h3>
+    <p class="note" id="cAcc"></p>
+    <div class="foot"><button type="button" class="btn dang" id="bOut">Sair</button><button type="button" class="btn pri" id="cClose">Fechar</button></div>
+  </form>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
